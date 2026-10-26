@@ -80,6 +80,17 @@ src/test/resources/features/   launch, paywall, lifecycle, appearance, known_bug
 
 **To add a test:** write a scenario with existing steps; add a step method (and a page-object method if a new element is involved) only when needed. Crash detection, artifacts and Allure attachments come for free from `Hooks`.
 
+## Working on this repo with an AI assistant
+
+The repo carries its own instructions for Claude Code, so an assistant follows the project's rules instead of guessing:
+
+- [`CLAUDE.md`](CLAUDE.md) — loaded automatically at the start of every session: commands, layout, rules (locators only in page objects, no sleeps, known bugs stay red, no self-healing of locators, git identity, what "done" means).
+- [`.claude/skills/`](.claude/skills) — step-by-step procedures the assistant loads when a task matches (or on `/name`):
+  - `triage-failure` — classify a red scenario as app bug / locator / timing / environment from the artifacts before touching any test;
+  - `known-bug` — add a bug to BUGS.md with a red `@known-bug` scenario, or retire a fixed one;
+  - `add-scenario` — add a scenario the project's way (Gherkin first, page objects, explicit waits, device-state restore);
+  - `run-on-device` — run on a given emulator/phone and leave its settings exactly as they were.
+
 ## Key decisions
 
 - **Locators** are `resource-id`s (every interactive element has one). No coordinates. XPath only for the row title (business data) and toasts.

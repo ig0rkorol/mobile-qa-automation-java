@@ -8,3 +8,6 @@ allure-report/
 .DS_Store
 .env
 .allure/
+
+# Personal Claude Code settings (shared ones are in .claude/settings.json)
+.claude/settings.local.json
