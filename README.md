@@ -90,6 +90,10 @@ The repo carries its own instructions for Claude Code, so an assistant follows t
   - `known-bug` — add a bug to BUGS.md with a red `@known-bug` scenario, or retire a fixed one;
   - `add-scenario` — add a scenario the project's way (Gherkin first, page objects, explicit waits, device-state restore);
   - `run-on-device` — run on a given emulator/phone and leave its settings exactly as they were.
+- [`.claude/settings.json`](.claude/settings.json) — shared permissions (an example of team-wide guard rails; personal overrides go to the git-ignored `.claude/settings.local.json`):
+  - **allowed without asking** — only safe, repeatable commands: build and tests (`mvn -B test`, `./scripts/run_tests.sh`), the result gate, read-only device queries (`adb devices`, `adb shell getprop`/`dumpsys`, `adb logcat -d`) and read-only git (`status`, `diff`, `log`);
+  - **denied** — history-destroying git (`push --force`, `reset --hard`) and reading `.env` files;
+  - everything else (pushing, installing tools, changing device settings, editing files) still asks for confirmation.
 
 ## Key decisions
 

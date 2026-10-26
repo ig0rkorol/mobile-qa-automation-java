@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(mvn -B test:*)",
+      "Bash(mvn -B -q test-compile:*)",
+      "Bash(mvn -B -q compile:*)",
+      "Bash(mvn -B -q allure:report:*)",
+      "Bash(./scripts/run_tests.sh:*)",
+      "Bash(python3 scripts/known_bug_gate.py:*)",
+      "Bash(adb devices:*)",
+      "Bash(adb shell getprop:*)",
+      "Bash(adb shell dumpsys:*)",
+      "Bash(adb logcat -d:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git reset --hard:*)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}
