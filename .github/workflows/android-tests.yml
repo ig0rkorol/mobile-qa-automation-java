@@ -1,0 +1,132 @@
+name: Android UI tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Framework unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - run: mvn -B test -Punit
+
+  ui:
+    name: UI tests (API ${{ matrix.api-level }})
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api-level: 30
+            target: playstore
+            arch: x86
+    env:
+      TIMEOUT_SCALE: "2"          # CI emulators are slower than a dev machine
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # optional: enables AI bug-report drafts
+    steps:
+      # Emulator system image + AVD cache need several GB; hosted runners can run out of disk.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift
+          df -h /
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Resolve dependencies
+        run: mvn -B -q test-compile
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Install Appium + UiAutomator2
+        run: |
+          npm install -g appium@3.5.0
+          appium driver install uiautomator2@7.6.1
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: AVD cache
+        uses: actions/cache@v4
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ matrix.api-level }}-${{ matrix.target }}-${{ matrix.arch }}
+
+      - name: Create AVD snapshot
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: pixel_3a
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: echo "AVD snapshot created"
+
+      - name: Run UI tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: pixel_3a
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: mvn -B test -Pui
+
+      - name: Allure report
+        if: always()
+        run: mvn -B -q allure:report
+
+      - name: Upload Allure report and failure artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-api${{ matrix.api-level }}
+          path: |
+            target/site/allure-maven-plugin/
+            target/allure-results/
+            target/cucumber-report.html
+            artifacts/
+          if-no-files-found: ignore
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "## UI tests — API ${{ matrix.api-level }}"
+            echo "Allure report, Cucumber HTML report and per-scenario failure artifacts: see the *test-results-api${{ matrix.api-level }}* artifact."
+            for f in artifacts/*/bug_report_draft.md; do
+              [ -f "$f" ] || continue
+              echo; echo "### AI bug-report draft — $(basename "$(dirname "$f")")"; cat "$f"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
