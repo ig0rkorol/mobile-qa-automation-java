@@ -6,6 +6,10 @@
 Automated UI test suite for the 3-screen Android app `com.zipo.interviewproject`
 (Splash → Main list → Paywall), built with **Java 21 + Appium (UiAutomator2) + Cucumber + Spring + Allure**.
 
+<a href="docs/allure-report-overview.png" title="Open full size"><img src="docs/allure-report-overview.png" alt="Allure report overview: 24 scenarios, 20 passed, 4 failed — all 4 in the 'Known bugs — still present' category; trend, suites, environment, GitHub Actions executor" width="480"></a>
+
+<sub>Allure report of a CI run (click to open full size): the 4 red scenarios are the known bugs BUG-1/2/3/7, grouped under "Known bugs — still present". Live report: badge above.</sub>
+
 | Document | What's inside |
 |---|---|
 | [TEST_PLAN.md](TEST_PLAN.md) | Risks, priorities, automate-vs-manual, coverage criteria (committed before any test code) |
