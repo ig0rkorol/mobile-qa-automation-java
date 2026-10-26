@@ -1,0 +1,54 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"  DOWNLOAD is the monetization entry point: it must open the paywall from every row,
+  the offer must be visible, every action must give feedback and the user must always
+  be able to leave (P0/P1). In this build billing is disabled — actions show a toast.","9298","Subscribe gives feedback and closes the paywall","","2026-10-26","passed","2026-10-26","","Paywall","Subscribe gives feedback and closes the paywall",""
+"  DOWNLOAD is the monetization entry point: it must open the paywall from every row,
+  the offer must be visible, every action must give feedback and the user must always
+  be able to leave (P0/P1). In this build billing is disabled — actions show a toast.","8088","Download opens the paywall from Earth 1","","2026-10-26","passed","2026-10-26","","Paywall","Download opens the paywall from Earth 1",""
+"  The app must start and get the user to the main list without crashing (P0).","18977","Main screen lists all items","","2026-10-26","passed","2026-10-26","","App launch","Main screen lists all items",""
+"  DOWNLOAD is the monetization entry point: it must open the paywall from every row,
+  the offer must be visible, every action must give feedback and the user must always
+  be able to leave (P0/P1). In this build billing is disabled — actions show a toast.","9230","Purchase gives feedback and closes the paywall","","2026-10-26","passed","2026-10-26","","Paywall","Purchase gives feedback and closes the paywall",""
+"  The app must start and get the user to the main list without crashing (P0).","6617","Splash hands over to the main screen","","2026-10-26","passed","2026-10-26","","App launch","Splash hands over to the main screen",""
+"  DOWNLOAD is the monetization entry point: it must open the paywall from every row,
+  the offer must be visible, every action must give feedback and the user must always
+  be able to leave (P0/P1). In this build billing is disabled — actions show a toast.","7964","Paywall shows the offer and all actions","","2026-10-26","passed","2026-10-26","","Paywall","Paywall shows the offer and all actions",""
+"  Each scenario asserts that a bug from BUGS.md is still present. It stays green while the
+  bug exists and fails with ""seems fixed"" once it is fixed — then the scenario loses the
+  known-bug tag and asserts the correct behaviour instead.","13989","BUG-3 — Not now is cut off in landscape","","2026-10-26","passed","2026-10-26","","Known bugs","BUG-3 — Not now is cut off in landscape",""
+"  DOWNLOAD is the monetization entry point: it must open the paywall from every row,
+  the offer must be visible, every action must give feedback and the user must always
+  be able to leave (P0/P1). In this build billing is disabled — actions show a toast.","9574","Paywall can be dismissed by tapping Not now","","2026-10-26","passed","2026-10-26","","Paywall","Paywall can be dismissed by tapping Not now",""
+"  DOWNLOAD is the monetization entry point: it must open the paywall from every row,
+  the offer must be visible, every action must give feedback and the user must always
+  be able to leave (P0/P1). In this build billing is disabled — actions show a toast.","10435","Paywall can be reopened after dismissing","","2026-10-26","passed","2026-10-26","","Paywall","Paywall can be reopened after dismissing",""
+"  The app must start and get the user to the main list without crashing (P0).","5728","Splash screen is shown on launch","","2026-10-26","passed","2026-10-26","","App launch","Splash screen is shown on launch",""
+"  Each scenario asserts that a bug from BUGS.md is still present. It stays green while the
+  bug exists and fails with ""seems fixed"" once it is fixed — then the scenario loses the
+  known-bug tag and asserts the correct behaviour instead.","14871","BUG-1 — double tap on Download opens two stacked paywalls","","2026-10-26","passed","2026-10-26","","Known bugs","BUG-1 — double tap on Download opens two stacked paywalls",""
+"  DOWNLOAD is the monetization entry point: it must open the paywall from every row,
+  the offer must be visible, every action must give feedback and the user must always
+  be able to leave (P0/P1). In this build billing is disabled — actions show a toast.","20647","Download opens the paywall from Earth 11","","2026-10-26","passed","2026-10-26","","Paywall","Download opens the paywall from Earth 11",""
+"  The crash/ANR guard is a safety net for every scenario, so it is tested itself:
+  the app is crashed on purpose and the guard must see it.","11268","Crash guard detects a crash of the app","","2026-10-26","passed","2026-10-26","","Framework self-test","Crash guard detects a crash of the app",""
+"  The app must start and get the user to the main list without crashing (P0).","26492","Back during splash exits without opening the main screen","","2026-10-26","passed","2026-10-26","","App launch","Back during splash exits without opening the main screen",""
+"  The main list must be readable in both system themes (WCAG AA contrast 4.5:1).","13595","BUG-7 — row titles are unreadable in dark theme","","2026-10-26","passed","2026-10-26","","Appearance","BUG-7 — row titles are unreadable in dark theme",""
+"  Real users rotate the phone, switch apps and lose network (P2).","12241","App works offline","","2026-10-26","passed","2026-10-26","","Interruptions","App works offline",""
+"  DOWNLOAD is the monetization entry point: it must open the paywall from every row,
+  the offer must be visible, every action must give feedback and the user must always
+  be able to leave (P0/P1). In this build billing is disabled — actions show a toast.","8515","Paywall can be dismissed by tapping outside","","2026-10-26","passed","2026-10-26","","Paywall","Paywall can be dismissed by tapping outside",""
+"  Real users rotate the phone, switch apps and lose network (P2).","11040","Main screen survives rotation","","2026-10-26","passed","2026-10-26","","Interruptions","Main screen survives rotation",""
+"  Each scenario asserts that a bug from BUGS.md is still present. It stays green while the
+  bug exists and fails with ""seems fixed"" once it is fixed — then the scenario loses the
+  known-bug tag and asserts the correct behaviour instead.","14634","BUG-2 — paywall is lost on rotation","","2026-10-26","passed","2026-10-26","","Known bugs","BUG-2 — paywall is lost on rotation",""
+"  The main list must be readable in both system themes (WCAG AA contrast 4.5:1).","47977","Row titles are readable in light theme","","2026-10-26","passed","2026-10-26","","Appearance","Row titles are readable in light theme",""
+"  DOWNLOAD is the monetization entry point: it must open the paywall from every row,
+  the offer must be visible, every action must give feedback and the user must always
+  be able to leave (P0/P1). In this build billing is disabled — actions show a toast.","8697","Download opens the paywall from Earth 6","","2026-10-26","passed","2026-10-26","","Paywall","Download opens the paywall from Earth 6",""
+"  Real users rotate the phone, switch apps and lose network (P2).","11828","Main screen survives background and foreground","","2026-10-26","passed","2026-10-26","","Interruptions","Main screen survives background and foreground",""
+"  DOWNLOAD is the monetization entry point: it must open the paywall from every row,
+  the offer must be visible, every action must give feedback and the user must always
+  be able to leave (P0/P1). In this build billing is disabled — actions show a toast.","9969","Paywall can be dismissed by pressing Back","","2026-10-26","passed","2026-10-26","","Paywall","Paywall can be dismissed by pressing Back",""
+"  DOWNLOAD is the monetization entry point: it must open the paywall from every row,
+  the offer must be visible, every action must give feedback and the user must always
+  be able to leave (P0/P1). In this build billing is disabled — actions show a toast.","8713","Restore purchases gives feedback and closes the paywall","","2026-10-26","passed","2026-10-26","","Paywall","Restore purchases gives feedback and closes the paywall",""
