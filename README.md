@@ -33,10 +33,30 @@ Installs Appium 3 + UiAutomator2 if missing, checks the device, runs all scenari
 ./scripts/run_tests.sh -Dcucumber.filter.tags="@smoke"          # P0 only
 ./scripts/run_tests.sh -Dcucumber.filter.tags="@paywall and not @known-bug"
 mvn test -Punit                                                   # framework unit tests, no device
-mvn allure:serve                                                  # open the Allure report
 ```
 
-Reports: `target/site/allure-maven-plugin/index.html` (Allure), `target/cucumber-report.html` (Cucumber), `artifacts/<scenario>/` for every failed scenario.
+Reports: `target/site/allure-maven-plugin/` (Allure), `target/cucumber-report.html` (Cucumber), `artifacts/<scenario>/` for every failed scenario.
+
+### Allure report — generate and open
+
+**Online (no setup):** the **Allure Report** badge at the top opens the report of the latest CI run on `main`.
+
+**Locally, after `./scripts/run_tests.sh`:** the report is already generated in `target/site/allure-maven-plugin/` (with the "Known bugs — still present" category). Open it through a local web server — **double-clicking `index.html` does not work**: Allure loads its data with browser requests that browsers block for `file://` pages, so the page stays empty / "Loading…".
+
+```bash
+python3 -m http.server 8090 --directory target/site/allure-maven-plugin
+```
+Then open http://localhost:8090 in a browser; stop the server with Ctrl+C.
+
+**Regenerate from existing results** (e.g. after `mvn test`, or exactly like CI does it):
+
+```bash
+cp allure/categories.json target/allure-results/
+npx --yes allure-commandline@2.36.0 generate target/allure-results --clean -o target/allure-report
+python3 -m http.server 8090 --directory target/allure-report
+```
+
+Copying `allure/categories.json` first matters: without it known bugs are mixed into the generic "Product defects". `mvn allure:serve` is a one-step alternative (it builds a temporary report and opens the browser itself), but it skips the categories copy unless you do it first.
 
 Env vars (all optional): `ANDROID_SERIAL` (pick a device), `APPIUM_URL` (external Appium server), `TIMEOUT_SCALE` (slow machines/CI), `APP_PATH`, `ANTHROPIC_API_KEY` (enables AI bug-report drafts), `AI_FAILURE_SUMMARY=0` (disable them). Defaults live in `src/main/resources/framework.properties`.
 
