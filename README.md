@@ -81,6 +81,10 @@ allure/categories.json                 report categories   ·   .claude/  instru
 
 Every failed scenario gets `artifacts/<scenario>/`, also attached to Allure: `screenshot.png`, `logcat.txt` (this scenario only), `logcat_app.txt` (the app's lines — read first), `page_source.xml`, `error.txt` (failed step + stack trace), `bug_report_draft.md` (AI, if enabled).
 
+<a href="docs/allure-report-failure.png" title="Open full size"><img src="docs/allure-report-failure.png" alt="Allure test page of BUG-3: steps, the failed step with 'Known bug BUG-3 is still present', and Tear down attachments: screenshot, logcat (app), logcat (full), UI hierarchy" width="480"></a>
+
+<sub>A failed scenario in Allure (click for full size): the failed step with its message, and under *Tear down* the screenshot, app and full logcat and UI hierarchy captured at the moment of failure.</sub>
+
 **Crash/ANR guard:** after every scenario its logcat is scanned for the app's `FATAL EXCEPTION`, `ANR in …` and native crashes; the scenario fails even if all steps passed. Other apps' crashes are ignored. The guard is tested itself (unit tests + `selftest.feature` crashing the app with `am crash`).
 
 ## AI in the framework
