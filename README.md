@@ -71,13 +71,31 @@ Open the static report via `allure:serve` or any local web server — double-cli
 ## Structure
 
 ```
-src/main/java/io/github/ig0rkorol/qa/   reusable core (no Cucumber)
-  config/  driver/  device/Adb  health/HealthChecker  diagnostics/  visual/ContrastChecker
-  ai/BugReportDrafter  pages/ (Splash, Main, Paywall — the only place with locators)
-src/test/java/.../steps/               thin steps, Hooks (safety nets), KnownBugReportListener
-src/test/resources/features/           launch, paywall, lifecycle, appearance, known_bugs, selftest
-scripts/                               run_tests.sh, known_bug_gate.py (run verdict)
-allure/categories.json                 report categories   ·   .claude/  instructions for AI assistants
+src/main/java/io/github/ig0rkorol/qa/     reusable core (no Cucumber)
+├── config/                               Spring config, settings from framework.properties + env vars
+├── driver/                               Appium session, app control (cold start, rotation)
+├── device/Adb                            logcat, network, system theme
+├── health/HealthChecker                  crash / ANR detection
+├── diagnostics/                          screenshot, logcat, UI tree on failure
+├── visual/ContrastChecker                WCAG text contrast
+├── ai/BugReportDrafter                   AI bug-report draft
+└── pages/                                Splash, Main, Paywall — the only place with locators
+
+src/test/java/io/github/ig0rkorol/qa/
+├── steps/                                thin step classes
+│   ├── Hooks                             safety nets: crash guard, artifacts, device restore
+│   └── KnownBugReportListener            marks known bugs in the Allure report
+└── unit/                                 device-free tests of the core
+
+src/test/resources/features/              launch, paywall, lifecycle, appearance,
+                                          known_bugs, selftest
+
+scripts/
+├── run_tests.sh                          one-command run
+└── known_bug_gate.py                     run verdict (fails only on new problems)
+
+allure/categories.json                    report categories
+.claude/                                  instructions for AI assistants
 ```
 
 **To add a test:** write a scenario with existing steps; new locators go to a page object, new checks to a step. Diagnostics and crash detection come from `Hooks`.
