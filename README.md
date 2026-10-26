@@ -131,7 +131,7 @@ With a license-tester account and real billing: prices load and are localized; S
 
 1. **AI drafts never ran** — add the key, then check a draft on a deliberately broken scenario (changed locator → "TEST/FRAMEWORK ISSUE").
 2. **Only API 30 in CI** — an API 34 emulator run failed earlier (app never reached the splash, emulator GPU errors); investigate with a hardware GPU before adding it.
-3. **Physical phone:** the full suite was green on a Samsung Galaxy A40 (Android 11) before known bugs were switched to red; not re-run since.
+3. **Physical phone only locally:** the suite was run on a Samsung Galaxy A40 (Android 11, dark theme) during development — that is where BUG-7 was found and BUG-3 turned out worse; CI covers only the emulator.
 4. Real billing scenarios once a billing-enabled build exists; performance budget for cold start / paywall open (BUG-4); accessibility checks.
 
 ## Scaling to 20 apps and several devices / OS versions
