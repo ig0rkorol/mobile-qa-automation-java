@@ -8,6 +8,7 @@ import java.util.stream.IntStream;
 
 import org.openqa.selenium.ScreenOrientation;
 import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.support.ui.FluentWait;
 
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -69,8 +70,17 @@ public class AppSteps {
 
     @When("the user presses Back while the splash is shown")
     public void backDuringSplash() {
-        assertThat(splash.isShown(Duration.ofSeconds(5))).as("splash screen displayed").isTrue();
-        splash.back();
+        // Splash is a ~4 s timer. On slow CI emulators an Appium lookup + Back takes long enough
+        // to race the timer, so both the check and the key press go straight through adb.
+        String splashActivity = settings.launchActivity();
+        new FluentWait<>(adb)
+                .withTimeout(Duration.ofSeconds(5))
+                .pollingEvery(Duration.ofMillis(100))
+                .withMessage("SplashActivity never became the resumed activity")
+                .until(a -> a.resumedActivity().endsWith(splashActivity));
+        adb.pressBack();
+        assertThat(adb.resumedActivity()).as("Back was handled before the splash timer fired")
+                .doesNotEndWith(settings.mainActivity());
     }
 
     @Then("the main screen does not open")

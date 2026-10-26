@@ -48,6 +48,17 @@ public class Adb {
         return shell("pidof " + pkg);
     }
 
+    /** Resumed activity straight from the system, e.g. "com.pkg/.SplashActivity" (fast, no Appium round trip). */
+    public String resumedActivity() {
+        String line = shell("dumpsys activity activities | grep -m1 mResumedActivity");
+        String[] parts = line.split("\\s+");
+        return parts.length >= 4 ? parts[3] : "";
+    }
+
+    public void pressBack() {
+        shell("input keyevent 4");
+    }
+
     public void setNetwork(boolean enabled) {
         String state = enabled ? "enable" : "disable";
         shell("svc wifi " + state);
