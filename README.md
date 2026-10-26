@@ -17,6 +17,7 @@ Automated UI test suite for the 3-screen Android app `com.zipo.interviewproject`
 - **Main risks covered:** app start (no crash/ANR), DOWNLOAD → paywall from every row, paywall content, every paywall action gives feedback, the paywall can always be left, interruptions (background, rotation, offline), readability in both themes.
 - **Bugs:** 7 found — the most relevant for monetization are BUG-1 (double tap opens two paywalls → on a real billing build that can mean two purchase flows), BUG-2 (offer lost on rotation) and BUG-3 (Not now not reachable in landscape). BUG-7 (titles invisible in dark theme) was found only on a physical Samsung device.
 - **Manual on a signed-in device:** real prices, purchase sheet, restore, cancelled/pending purchases — see TEST_PLAN.md §4 and "Paywall: what to check on a signed-in device" below.
+- **AI step is implemented but has not run yet:** the `ANTHROPIC_API_KEY` secret is **not added** to this repo, so no local or CI run has exercised the AI bug-report drafts so far (details in "AI in the framework").
 
 ## Run it — one command
 
@@ -106,6 +107,8 @@ For every failed scenario (or one where the app crashed), `Hooks` saves `artifac
 
 ## AI in the framework
 
+> **Status: not run yet.** The `ANTHROPIC_API_KEY` secret has **not been added** to this repository, and there was no key on the development machine. So **none of the test runs so far — local, physical device or CI — had the AI step enabled**: every run took the "disabled" branch and produced no `bug_report_draft.md`. What is verified: the code compiles against the Anthropic Java SDK and the suite runs normally with AI off. Not verified: a real API call, the quality of the drafts, and the API-error fallback. To enable it: create a key in the Claude Console (separate from a claude.ai subscription) and add it as the `ANTHROPIC_API_KEY` repository secret (Settings → Secrets and variables → Actions); locally, `export ANTHROPIC_API_KEY=…` before `./scripts/run_tests.sh`.
+
 **Where:** `ai/BugReportDrafter` — when a scenario fails, the Gherkin steps (with the failed one marked), error, app-only logcat, UI tree and screenshot are sent to Claude (`claude-opus-5-5`, low effort). It returns a **bug-report draft**: verdict (app bug / test issue / environment / unclear), title, severity, steps to reproduce (from the Gherkin), expected/actual, evidence lines, notes. It is attached to the Allure report and printed in the CI job summary.
 
 **Why there:** turning a red run into a bug report is the slowest part of triage, and writing bug reports is a daily QA task. Cucumber steps already read like reproduction steps, which gives the model a strong starting point.
@@ -116,7 +119,7 @@ For every failed scenario (or one where the app crashed), `Hooks` saves `artifac
 - *Cost* — one call per **failed** scenario only; zero on a green run.
 - *Privacy* — only the app's own logcat lines and screen are sent.
 - *Hallucination* — the prompt requires evidence quotes and allows "UNCLEAR"; the raw artifacts sit next to the draft.
-- Not verified end-to-end against the live API here (no key locally); request construction and the fail-safe path compile and are exercised. Add the key as a repo secret to enable it on CI.
+- *Not verified against the live API* — see the status note at the top of this section.
 
 **Where I deliberately did not use AI:** locators and assertions (stable ids; AI would add latency and non-determinism) and visual checks — BUG-3 is a geometry check, BUG-7 a deterministic WCAG contrast calculation; both give the same answer every run.
 
@@ -127,7 +130,7 @@ For every failed scenario (or one where the app crashed), `Hooks` saves `artifac
 - **Allure report of the latest `main` run is published to GitHub Pages** (badge at the top): the report is generated with the Allure CLI even when scenarios fail, keeps history from the previous report (trend charts), shows environment info and the GitHub Actions run as executor, and groups known bugs in their own category.
 - **Why a separate repo:** this code repo stays private (as the assignment asks), and on the free plan GitHub Pages works only for public repos. So only the generated report goes to the public repo [`mobile-qa-automation-java-report`](https://github.com/ig0rkorol/mobile-qa-automation-java-report) (branch `gh-pages`), pushed with a fine-grained token (`REPORT_REPO_TOKEN` secret, *Contents: read and write* on that one repo). Without the secret the publish step is skipped with a warning, the rest of CI is unaffected.
 - The job's verdict comes from the result gate: red on new failures, crashes/ANRs or a fixed known bug; known bugs alone keep it green (they are red in the report). The test step continues on failure only so the report always gets published.
-- Cucumber HTML report and failure artifacts are uploaded as `test-results-api30`; AI drafts (if enabled) appear in the job summary.
+- Cucumber HTML report and failure artifacts are uploaded as `test-results-api30`; AI drafts would appear in the job summary once `ANTHROPIC_API_KEY` is added (it is not yet — see "AI in the framework").
 
 ## Paywall: what to check on a signed-in device (manual)
 
@@ -135,6 +138,7 @@ This build's paywall is a stub. With real billing on a device signed in with a *
 
 ## Known limitations / next steps
 
+1. AI bug-report drafts have never run: the `ANTHROPIC_API_KEY` secret is not added, so all runs so far had the AI step off. Next: add the key and check a draft on a deliberately broken scenario (e.g. a changed locator → expected verdict "TEST/FRAMEWORK ISSUE").
 1. API 34 emulator in CI failed in the Python version of this suite (app never reached the splash, emulator GPU errors) — not re-tried here; to investigate with HW GPU before adding it to the matrix.
 2. Real billing scenarios with Play test products once a billing-enabled build exists.
 3. Performance budget for cold start and paywall open (BUG-4) with Macrobenchmark/`am start -W`.
