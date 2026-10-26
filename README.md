@@ -84,7 +84,9 @@ src/test/resources/features/   launch, paywall, lifecycle, appearance, known_bug
 
 The repo carries its own instructions for Claude Code, so an assistant follows the project's rules instead of guessing:
 
-- [`CLAUDE.md`](CLAUDE.md) — loaded automatically at the start of every session: commands, layout, rules (locators only in page objects, no sleeps, known bugs stay red, no self-healing of locators, git identity, what "done" means).
+All Claude Code files live in [`.claude/`](.claude):
+
+- [`.claude/CLAUDE.md`](.claude/CLAUDE.md) — project instructions, loaded automatically at the start of every session (Claude Code reads `CLAUDE.md` from the repo root or from `.claude/`): commands, layout, rules (locators only in page objects, no sleeps, known bugs stay red, no self-healing of locators, git identity, what "done" means).
 - [`.claude/skills/`](.claude/skills) — step-by-step procedures the assistant loads when a task matches (or on `/name`):
   - `triage-failure` — classify a red scenario as app bug / locator / timing / environment from the artifacts before touching any test;
   - `known-bug` — add a bug to BUGS.md with a red `@known-bug` scenario, or retire a fixed one;
