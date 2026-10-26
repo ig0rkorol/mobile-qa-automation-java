@@ -7,3 +7,4 @@ allure-report/
 .vscode/
 .DS_Store
 .env
+.allure/

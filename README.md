@@ -1,0 +1,139 @@
+# Mobile QA Automation — Interview Project (Java)
+
+Automated UI test suite for the 3-screen Android app `com.zipo.interviewproject`
+(Splash → Main list → Paywall), built with **Java 21 + Appium (UiAutomator2) + Cucumber + Spring + Allure**.
+
+| Document | What's inside |
+|---|---|
+| [TEST_PLAN.md](TEST_PLAN.md) | Risks, priorities, automate-vs-manual, coverage criteria (committed before any test code) |
+| [BUGS.md](BUGS.md) | 7 bugs with steps, expected/actual, severity + observations (BUG-7 found only on a real device) |
+| [AI_PROMPTS.md](AI_PROMPTS.md) | Prompts used while building this and the prompt used inside the framework |
+
+## Summary for the reviewer
+
+- **Main risks covered:** app start (no crash/ANR), DOWNLOAD → paywall from every row, paywall content, every paywall action gives feedback, the paywall can always be left, interruptions (background, rotation, offline), readability in both themes.
+- **Bugs:** 7 found — the most relevant for monetization are BUG-1 (double tap opens two paywalls → on a real billing build that can mean two purchase flows), BUG-2 (offer lost on rotation) and BUG-3 (Not now not reachable in landscape). BUG-7 (titles invisible in dark theme) was found only on a physical Samsung device.
+- **Manual on a signed-in device:** real prices, purchase sheet, restore, cancelled/pending purchases — see TEST_PLAN.md §4 and "Paywall: what to check on a signed-in device" below.
+
+## Run it — one command
+
+Prerequisites: JDK 21, Maven 3.6+, Android SDK (`ANDROID_HOME`), Node.js 18+, a **booted emulator or connected device**.
+
+```bash
+./scripts/run_tests.sh
+```
+
+Installs Appium 3 + UiAutomator2 if missing, checks the device, runs all scenarios (Appium is started and stopped by the suite) and builds the Allure report. Maven args pass through:
+
+```bash
+./scripts/run_tests.sh -Dcucumber.filter.tags="@smoke"          # P0 only
+./scripts/run_tests.sh -Dcucumber.filter.tags="@paywall and not @known-bug"
+mvn test -Punit                                                   # framework unit tests, no device
+mvn allure:serve                                                  # open the Allure report
+```
+
+Reports: `target/site/allure-maven-plugin/index.html` (Allure), `target/cucumber-report.html` (Cucumber), `artifacts/<scenario>/` for every failed scenario.
+
+Env vars (all optional): `ANDROID_SERIAL` (pick a device), `APPIUM_URL` (external Appium server), `TIMEOUT_SCALE` (slow machines/CI), `APP_PATH`, `ANTHROPIC_API_KEY` (enables AI bug-report drafts), `AI_FAILURE_SUMMARY=0` (disable them). Defaults live in `src/main/resources/framework.properties`.
+
+## Current result
+
+| Device | Result |
+|---|---|
+| Emulator Pixel 3a, API 30 Play image | **24 scenarios + 10 unit tests, all green** — ~4 min |
+| Physical Samsung Galaxy A40, Android 11 (dark theme) | **24 scenarios + 10 unit tests, all green** — ~4 min |
+
+The 24 scenarios include 4 `@known-bug` ones (BUG-1/2/3/7 still present) and the crash-guard self-test.
+The failure path was checked with a throw-away feature (wrong expectation + unexpected crash): both scenarios failed, artifacts were saved, the crash guard failed a scenario whose steps had all passed, and the Allure report showed screenshot, logcat and UI tree under the scenario's tear-down.
+
+## Why this stack
+
+- **Appium (UiAutomator2):** black box — only a debug APK, no sources, so Espresso is out. The same approach works for iOS (XCUITest driver) and on device clouds.
+- **Cucumber:** scenarios are readable by developers and product people; paywall behaviour is exactly the kind of thing discussed with non-QA people. `Scenario Outline`s cover "every row / every button / every way to close" without copy-paste.
+- **Spring (cucumber-spring):** page objects, adb, driver and diagnostics are beans injected into thin step classes; one Appium session per run, per-scenario state in a `@ScenarioScope` bean. The `src/main` core does not depend on Cucumber, so it can be reused by another app or another runner.
+- **Allure:** one report with steps, severity, links to bugs (`@issue=BUG-n`) and, for failed scenarios, screenshot + logcat + UI tree + AI bug-report draft attached.
+- Trade-off: heavier than plain JUnit/pytest (more files, Spring context start ~1 s). Acceptable for the readability and reuse it buys; for a one-off check a plain JUnit test would be enough.
+
+## Structure
+
+```
+src/main/java/io/github/ig0rkorol/qa/   reusable core (no Cucumber dependency)
+  config/       FrameworkConfig (Spring), Settings (framework.properties + env vars)
+  driver/       DriverManager (Appium server + session), AppControl (cold start, background, rotation)
+  device/       Adb: logcat window, pid, network, system theme
+  health/       HealthChecker: crash / ANR / native crash detection from logcat
+  diagnostics/  FailureArtifacts: screenshot, logcat, UI tree
+  visual/       ContrastChecker: WCAG text contrast on element screenshots
+  ai/           BugReportDrafter: optional AI bug-report draft for failures
+  pages/        SplashPage, MainPage, PaywallPage — the only place that knows locators
+src/test/java/io/github/ig0rkorol/qa/
+  RunCucumberTest          JUnit Platform suite
+  steps/                   AppSteps, PaywallSteps, KnownBugSteps, SelfTestSteps,
+                           Hooks (safety nets), ScenarioState, ScenarioJournal (plugin)
+  unit/                    device-free tests of the core
+src/test/resources/features/   launch, paywall, lifecycle, appearance, known_bugs, selftest
+```
+
+**To add a test:** write a scenario with existing steps; add a step method (and a page-object method if a new element is involved) only when needed. Crash detection, artifacts and Allure attachments come for free from `Hooks`.
+
+## Key decisions
+
+- **Locators** are `resource-id`s (every interactive element has one). No coordinates. XPath only for the row title (business data) and toasts.
+- **No fixed sleeps.** `WebDriverWait`/`FluentWait` with explicit conditions; timeouts in one place, scaled by `TIMEOUT_SCALE`.
+- **Cold start per scenario** (`terminateApp` + `activateApp`): scenarios are independent and order-free; costs ~5 s each because of the splash, worth it for isolation.
+- **Known bugs (`@known-bug`) assert that the bug is still present.** Cucumber has no "expected failure", so these scenarios are green while the bug exists and fail with "BUG-n seems fixed — …" once it is fixed. The suite stays green, the bugs stay documented and executable, and a fix is noticed. Each one was checked to fail for the documented reason (e.g. BUG-7: contrast 1.12:1).
+- **Device state is restored** after every scenario: orientation, network, system theme (the theme scenario remembers the device's own setting).
+
+## Failure diagnostics
+
+For every failed scenario (or one where the app crashed), `Hooks` saves `artifacts/<scenario>/` and attaches the same to Allure:
+
+| File | Content |
+|---|---|
+| `screenshot.png` | screen at the moment of failure (adb fallback if the Appium session is dead) |
+| `logcat.txt` | full device logcat **for this scenario only** (window cut by device time, not `logcat -c`) |
+| `logcat_app.txt` | only lines from the app's processes — usually the first thing to read |
+| `page_source.xml` | UI hierarchy |
+| `error.txt` | failed step and stack trace (captured by the `ScenarioJournal` plugin) |
+| `bug_report_draft.md` | AI bug-report draft (if enabled) |
+
+**Crash / ANR guard.** After every scenario the hook scans that scenario's logcat for `FATAL EXCEPTION` of the app's process, `ANR in com.zipo.interviewproject` and native crashes, and **fails the scenario even if all steps passed**. Crashes of other apps are ignored (SystemUI ANR'd under monkey during exploration). The guard is tested itself: unit tests on sample logs and `selftest.feature`, which crashes the app with `am crash` and checks the guard sees it.
+
+## AI in the framework
+
+**Where:** `ai/BugReportDrafter` — when a scenario fails, the Gherkin steps (with the failed one marked), error, app-only logcat, UI tree and screenshot are sent to Claude (`claude-opus-5-5`, low effort). It returns a **bug-report draft**: verdict (app bug / test issue / environment / unclear), title, severity, steps to reproduce (from the Gherkin), expected/actual, evidence lines, notes. It is attached to the Allure report and printed in the CI job summary.
+
+**Why there:** turning a red run into a bug report is the slowest part of triage, and writing bug reports is a daily QA task. Cucumber steps already read like reproduction steps, which gives the model a strong starting point.
+
+**Guard rails / trade-offs**
+- *Advisory only* — never changes a result, never retries or "heals" a test; a human reviews and files the report.
+- *Optional & fail-safe* — off without `ANTHROPIC_API_KEY` or with `AI_FAILURE_SUMMARY=0`; any API error is logged to `ai_error.txt` and ignored.
+- *Cost* — one call per **failed** scenario only; zero on a green run.
+- *Privacy* — only the app's own logcat lines and screen are sent.
+- *Hallucination* — the prompt requires evidence quotes and allows "UNCLEAR"; the raw artifacts sit next to the draft.
+- Not verified end-to-end against the live API here (no key locally); request construction and the fail-safe path compile and are exercised. Add the key as a repo secret to enable it on CI.
+
+**Where I deliberately did not use AI:** locators and assertions (stable ids; AI would add latency and non-determinism) and visual checks — BUG-3 is a geometry check, BUG-7 a deterministic WCAG contrast calculation; both give the same answer every run.
+
+## CI
+
+`.github/workflows/android-tests.yml`: `unit` job (seconds) → `ui` job on an API 30 Google Play emulator (`reactivecircus/android-emulator-runner`, KVM, AVD snapshot cache, disk clean-up) → Allure report + Cucumber report + failure artifacts uploaded as `test-results-api30`; AI drafts (if enabled) in the job summary.
+
+## Paywall: what to check on a signed-in device (manual)
+
+This build's paywall is a stub. With real billing on a device signed in with a **license-tester** account: prices load and are localized; Subscribe/Purchase open the Play purchase sheet with the right product; successful, cancelled, pending and failed purchases are handled; Restore returns existing entitlements; premium unlocks the download and survives reinstall; no network during purchase; double tap does not start two billing flows (BUG-1).
+
+## Known limitations / next steps
+
+1. API 34 emulator in CI failed in the Python version of this suite (app never reached the splash, emulator GPU errors) — not re-tried here; to investigate with HW GPU before adding it to the matrix.
+2. Real billing scenarios with Play test products once a billing-enabled build exists.
+3. Performance budget for cold start and paywall open (BUG-4) with Macrobenchmark/`am start -W`.
+4. Accessibility: content descriptions, touch target sizes, font scale.
+
+## Scaling to 20 apps and several devices / OS versions
+
+- **Core as a library.** `src/main` becomes a versioned internal Maven artifact; each app repo holds only page objects, steps, features and `framework.properties`. Shared flows (paywall, onboarding, permission dialogs) live as shared step libraries, because apps built on one SDK repeat them.
+- **Config-driven targets.** App × device × OS is data: a matrix per app consumed by CI; selection via properties/env vars as today.
+- **Devices.** Emulators on KVM runners for PRs; a real-device cloud nightly for OEM-specific issues (BUG-7 shows why real devices matter). Only `APPIUM_URL` changes.
+- **Speed.** Parallel execution per device (Cucumber parallel + one Appium session per worker); tiers by tag: `@smoke` on every PR, full on merge, device matrix nightly.
+- **Stability.** Allure history/TestOps for flaky-test tracking and quarantine instead of retries; AI drafts grouped across apps to spot shared root causes.
