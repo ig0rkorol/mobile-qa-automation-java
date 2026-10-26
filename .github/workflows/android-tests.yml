@@ -28,6 +28,8 @@ jobs:
     needs: unit
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write   # push the Allure report to the gh-pages branch
     strategy:
       fail-fast: false
       matrix:
@@ -92,6 +94,9 @@ jobs:
           script: echo "AVD snapshot created"
 
       - name: Run UI tests
+        id: tests
+        # Keep going so the Allure report is still built and published; the job fails at the end.
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
@@ -103,9 +108,41 @@ jobs:
           disable-animations: true
           script: mvn -B test -Pui
 
+      # Previous report from gh-pages: its history/ folder gives Allure the trend charts.
+      - name: Get previous Allure report
+        if: always() && github.ref == 'refs/heads/main'
+        uses: actions/checkout@v5
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages
+
       - name: Allure report
         if: always()
-        run: mvn -B -q allure:report
+        run: |
+          mkdir -p target/allure-results
+          [ -d gh-pages/history ] && cp -r gh-pages/history target/allure-results/history || true
+          cat > target/allure-results/environment.properties <<EOF
+          Device=Android emulator Pixel 3a, API ${{ matrix.api-level }} (${{ matrix.target }}, ${{ matrix.arch }})
+          App=com.zipo.interviewproject 1.0 (debug)
+          Appium=3.5.0, UiAutomator2 7.6.1
+          Commit=${{ github.sha }}
+          EOF
+          cat > target/allure-results/executor.json <<EOF
+          {"name":"GitHub Actions","type":"github","buildName":"${{ github.workflow }} #${{ github.run_number }}",
+           "buildUrl":"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}",
+           "reportUrl":"https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"}
+          EOF
+          mvn -B -q allure:report
+
+      - name: Publish Allure report to GitHub Pages
+        if: always() && github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: target/site/allure-maven-plugin
+          commit_message: "Allure report for ${{ github.sha }}"
 
       - name: Upload Allure report and failure artifacts
         if: always()
@@ -124,9 +161,16 @@ jobs:
         run: |
           {
             echo "## UI tests — API ${{ matrix.api-level }}"
-            echo "Allure report, Cucumber HTML report and per-scenario failure artifacts: see the *test-results-api${{ matrix.api-level }}* artifact."
+            echo "Allure report: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/ (main branch)"
+            echo "Cucumber HTML report and per-scenario failure artifacts: see the *test-results-api${{ matrix.api-level }}* artifact."
             for f in artifacts/*/bug_report_draft.md; do
               [ -f "$f" ] || continue
               echo; echo "### AI bug-report draft — $(basename "$(dirname "$f")")"; cat "$f"
             done
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail the job if UI tests failed
+        if: steps.tests.outcome == 'failure'
+        run: |
+          echo "UI tests failed — see the Allure report and the artifacts above."
+          exit 1

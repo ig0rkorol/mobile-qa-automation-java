@@ -1,5 +1,8 @@
 # Mobile QA Automation — Interview Project (Java)
 
+[![Android UI tests](https://github.com/ig0rkorol/mobile-qa-automation-java/actions/workflows/android-tests.yml/badge.svg)](https://github.com/ig0rkorol/mobile-qa-automation-java/actions/workflows/android-tests.yml)
+[![Allure Report](https://img.shields.io/badge/Allure-Report-orange)](https://ig0rkorol.github.io/mobile-qa-automation-java/)
+
 Automated UI test suite for the 3-screen Android app `com.zipo.interviewproject`
 (Splash → Main list → Paywall), built with **Java 21 + Appium (UiAutomator2) + Cucumber + Spring + Allure**.
 
@@ -117,7 +120,11 @@ For every failed scenario (or one where the app crashed), `Hooks` saves `artifac
 
 ## CI
 
-`.github/workflows/android-tests.yml`: `unit` job (seconds) → `ui` job on an API 30 Google Play emulator (`reactivecircus/android-emulator-runner`, KVM, AVD snapshot cache, disk clean-up) → Allure report + Cucumber report + failure artifacts uploaded as `test-results-api30`; AI drafts (if enabled) in the job summary.
+`.github/workflows/android-tests.yml`: `unit` job (seconds) → `ui` job on an API 30 Google Play emulator (`reactivecircus/android-emulator-runner`, KVM, AVD snapshot cache, disk clean-up).
+
+- **Allure report of the latest `main` run is published to GitHub Pages** (badge at the top): the report is generated even when scenarios fail, keeps history from the previous report (trend charts), and has environment + CI-build info.
+- The job still goes red when scenarios fail (the test step continues only so the report gets published), so the CI badge shows the real state.
+- Cucumber HTML report and failure artifacts are uploaded as `test-results-api30`; AI drafts (if enabled) appear in the job summary.
 
 ## Paywall: what to check on a signed-in device (manual)
 
