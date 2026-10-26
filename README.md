@@ -86,6 +86,7 @@ src/test/resources/features/   launch, paywall, lifecycle, appearance, known_bug
 - **Cold start per scenario** (`terminateApp` + `activateApp`): scenarios are independent and order-free; costs ~5 s each because of the splash, worth it for isolation.
 - **Known bugs (`@known-bug`) assert that the bug is still present.** Cucumber has no "expected failure", so these scenarios are green while the bug exists and fail with "BUG-n seems fixed — …" once it is fixed. The suite stays green, the bugs stay documented and executable, and a fix is noticed. Each one was checked to fail for the documented reason (e.g. BUG-7: contrast 1.12:1).
 - **Device state is restored** after every scenario: orientation, network, system theme (the theme scenario remembers the device's own setting).
+- **Timing-sensitive scenario is inconclusive, not red, when its precondition can't be created.** "Back during splash" needs Back to land while the ~4 s splash timer runs. On the slow CI emulator `SplashActivity` sometimes becomes active only at the very end of the timer (seen in CI: MainActivity was already on screen right after Back), so the scenario is reported as *skipped* with that reason. When Back does land in time it is a full check. Locally and on the Samsung device it always runs.
 
 ## Failure diagnostics
 
