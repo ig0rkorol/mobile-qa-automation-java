@@ -139,7 +139,9 @@ jobs:
            "buildUrl":"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}",
            "reportUrl":"https://${{ github.repository_owner }}.github.io/mobile-qa-automation-java-report/"}
           EOF
-          mvn -B -q allure:report
+          cp allure/categories.json target/allure-results/
+          # Allure CLI instead of allure-maven: the Maven plugin overwrites executor.json with "Maven".
+          npx --yes allure-commandline@2.36.0 generate target/allure-results --clean -o target/allure-report
 
       - name: Publish Allure report to GitHub Pages (public report repo)
         if: always() && github.ref == 'refs/heads/main' && env.REPORT_REPO_TOKEN != ''
@@ -148,7 +150,7 @@ jobs:
           personal_token: ${{ secrets.REPORT_REPO_TOKEN }}
           external_repository: ${{ env.REPORT_REPO }}
           publish_branch: gh-pages
-          publish_dir: target/site/allure-maven-plugin
+          publish_dir: target/allure-report
           user_name: github-actions[bot]
           user_email: github-actions[bot]@users.noreply.github.com
           commit_message: "Allure report for run ${{ github.run_number }}"
@@ -163,7 +165,7 @@ jobs:
         with:
           name: test-results-api${{ matrix.api-level }}
           path: |
-            target/site/allure-maven-plugin/
+            target/allure-report/
             target/allure-results/
             target/cucumber-report.html
             artifacts/

@@ -25,6 +25,7 @@ fi
 
 status=0
 mvn -B test "$@" || status=$?
+cp allure/categories.json target/allure-results/ 2>/dev/null || true
 mvn -B -q allure:report || true
 echo "Allure report: target/site/allure-maven-plugin/index.html"
 exit $status

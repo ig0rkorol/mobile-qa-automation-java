@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Known bugs — still present",
+    "description": "@known-bug scenarios: green means the reported bug was reproduced again (see BUGS.md), not that the app behaves correctly.",
+    "matchedStatuses": ["passed"],
+    "messageRegex": "Known bug .* is still present.*"
+  },
+  {
+    "name": "Known bug seems fixed",
+    "description": "A @known-bug scenario failed with 'seems fixed': move it out of @known-bug and assert the correct behaviour.",
+    "matchedStatuses": ["failed"],
+    "messageRegex": "(?s).*seems fixed.*"
+  },
+  {
+    "name": "Product defects",
+    "matchedStatuses": ["failed"]
+  },
+  {
+    "name": "Test defects",
+    "matchedStatuses": ["broken"]
+  }
+]
