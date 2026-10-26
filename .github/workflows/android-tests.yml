@@ -111,7 +111,7 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: mvn -B test -Pui
+          script: mvn -B test -Pui -Dmaven.test.failure.ignore=true
 
       # Previous report from the public report repo: its history/ folder gives Allure the trend charts.
       - name: Get previous Allure report
@@ -184,8 +184,8 @@ jobs:
             done
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Fail the job if UI tests failed
-        if: steps.tests.outcome == 'failure'
-        run: |
-          echo "UI tests failed — see the Allure report and the artifacts above."
-          exit 1
+      # Known bugs fail their scenarios on purpose (red in the report) — the job fails only on
+      # new failures, crashes/ANRs, or a known bug that now passes. See scripts/known_bug_gate.py.
+      - name: Result gate
+        if: always()
+        run: python3 scripts/known_bug_gate.py target/allure-results

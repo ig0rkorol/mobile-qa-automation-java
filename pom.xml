@@ -24,6 +24,7 @@
 
         <!-- Overridable from the command line: -Dcucumber.filter.tags="@smoke" -->
         <cucumber.filter.tags>not @wip</cucumber.filter.tags>
+        <maven.test.failure.ignore>false</maven.test.failure.ignore>
     </properties>
 
     <dependencyManagement>
@@ -135,8 +136,9 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.4</version>
                 <configuration>
-                    <!-- Cucumber reports scenario results itself; a red scenario must fail the build. -->
-                    <testFailureIgnore>false</testFailureIgnore>
+                    <!-- Plain `mvn test` fails on any red scenario. run_tests.sh and CI pass
+                         -Dmaven.test.failure.ignore=true and let scripts/known_bug_gate.py decide. -->
+                    <testFailureIgnore>${maven.test.failure.ignore}</testFailureIgnore>
                     <systemPropertyVariables>
                         <cucumber.filter.tags>${cucumber.filter.tags}</cucumber.filter.tags>
                         <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>

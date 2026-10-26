@@ -67,7 +67,7 @@ All interactive elements have stable `resource-id`s — locators will be id-base
 ## 6. When is coverage "enough"
 
 - Every **P0 and P1** row in §2 has at least one automated, stable test, and every risk marked *Auto* in §3 has a test.
-- Every bug found has a regression test (tagged `@known-bug`: the scenario asserts the bug is still present, so it turns red when the bug is fixed and the team is told to flip it into a normal regression scenario).
+- Every bug found has a regression test (tagged `@known-bug`: the scenario asserts the correct behaviour, so it is red while the bug exists and is listed under "Known bugs" in the report; CI fails only on new failures, and when the scenario turns green the tag is removed).
 - The suite is green 3 times in a row on CI with no retries (stability), and runs in < 10 min.
 - What remains is consciously listed as manual above — coverage is "enough" when the remaining risk is explicitly owned, not when a % is reached.
 

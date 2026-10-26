@@ -4,51 +4,43 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 
-import io.github.ig0rkorol.qa.pages.MainPage;
+import io.cucumber.java.en.Then;
 import io.github.ig0rkorol.qa.pages.PaywallPage;
 import io.github.ig0rkorol.qa.pages.PaywallPage.Button;
-import io.github.ig0rkorol.qa.visual.ContrastChecker;
-import io.cucumber.java.en.Then;
 
 /**
- * Steps for {@code @known-bug} scenarios. Each one asserts that the reported bug is
- * <b>still present</b>: the scenario is green while the bug exists and turns red with
- * "seems fixed" once it is fixed — the signal to turn it into a normal regression check.
+ * Correct-behaviour checks used by the {@code @known-bug} scenarios (BUG-1/2/3; BUG-7 reuses the
+ * contrast step). They fail while the bug is present; {@link KnownBugReportListener} files those
+ * failures under "Known bugs — still present" and {@code scripts/known_bug_gate.py} keeps CI green
+ * for them, red for anything new.
  */
 public class KnownBugSteps {
 
-    private static final String FIXED = "%s seems fixed — move this scenario out of @known-bug and assert the correct behaviour";
-
     private final PaywallPage paywall;
-    private final MainPage main;
 
-    public KnownBugSteps(PaywallPage paywall, MainPage main) {
+    public KnownBugSteps(PaywallPage paywall) {
         this.paywall = paywall;
-        this.main = main;
     }
 
-    @Then("BUG-1 is still present: a second paywall is still shown after one Back")
-    public void bug1() {
+    @Then("one Back closes the paywall")
+    public void oneBackClosesThePaywall() {
         paywall.waitShown();
         paywall.back();
-        assertThat(paywall.isShown(Duration.ofSeconds(2))).as(FIXED, "BUG-1").isTrue();
+        assertThat(paywall.isShown(Duration.ofSeconds(2)))
+                .as("a second paywall is still shown after one Back (two dialogs were stacked)")
+                .isFalse();
     }
 
-    @Then("BUG-2 is still present: the paywall is gone after rotation")
-    public void bug2() {
-        assertThat(paywall.isShown(Duration.ofSeconds(3))).as(FIXED, "BUG-2").isFalse();
+    @Then("the paywall is still shown")
+    public void thePaywallIsStillShown() {
+        assertThat(paywall.isShown(Duration.ofSeconds(3))).as("paywall disappeared after rotation").isTrue();
     }
 
-    @Then("BUG-3 is still present: {string} is not fully visible")
-    public void bug3(String label) {
+    @Then("{string} is fully visible on the paywall")
+    public void isFullyVisible(String label) {
         paywall.waitShown();
-        assertThat(paywall.isFullyVisible(Button.fromLabel(label))).as(FIXED, "BUG-3").isFalse();
-    }
-
-    @Then("BUG-7 is still present: the title of {string} is unreadable")
-    public void bug7(String row) {
-        double ratio = ContrastChecker.textContrastRatio(main.rowTitleScreenshot(row));
-        assertThat(ratio).as(FIXED + " (contrast now %.2f:1)", "BUG-7", ratio)
-                .isLessThan(ContrastChecker.WCAG_AA_TEXT);
+        assertThat(paywall.isFullyVisible(Button.fromLabel(label)))
+                .as("'%s' is clipped or not on screen", label)
+                .isTrue();
     }
 }

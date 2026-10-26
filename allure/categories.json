@@ -1,22 +1,31 @@
 [
   {
+    "name": "App crash / ANR",
+    "description": "The app crashed or stopped responding during the scenario (crash guard in Hooks). Always a real problem, even in a known-bug scenario.",
+    "matchedStatuses": ["failed", "broken"],
+    "messageRegex": "(?s).*App health check failed.*"
+  },
+  {
     "name": "Known bugs — still present",
-    "description": "@known-bug scenarios: green means the reported bug was reproduced again (see BUGS.md), not that the app behaves correctly.",
-    "matchedStatuses": ["passed"],
-    "messageRegex": "Known bug .* is still present.*"
+    "description": "@known-bug scenarios that fail because the bug from BUGS.md is still there. Expected; CI does not fail on them.",
+    "matchedStatuses": ["failed", "broken"],
+    "messageRegex": "(?s)Known bug .* is still present.*"
   },
   {
     "name": "Known bug seems fixed",
-    "description": "A @known-bug scenario failed with 'seems fixed': move it out of @known-bug and assert the correct behaviour.",
-    "matchedStatuses": ["failed"],
-    "messageRegex": "(?s).*seems fixed.*"
+    "description": "A @known-bug scenario passed: verify the fix and remove the tag. CI fails until then.",
+    "matchedStatuses": ["passed"],
+    "messageRegex": "(?s)Known bug .* seems fixed.*"
   },
   {
     "name": "Product defects",
-    "matchedStatuses": ["failed"]
+    "description": "New failures — not known bugs. CI fails.",
+    "matchedStatuses": ["failed"],
+    "messageRegex": "(?s)(?!Known bug ).*"
   },
   {
     "name": "Test defects",
-    "matchedStatuses": ["broken"]
+    "matchedStatuses": ["broken"],
+    "messageRegex": "(?s)(?!Known bug ).*"
   }
 ]

@@ -83,9 +83,12 @@ public class Hooks {
             scenario.attach(Files.readString(saved.pageSource()), "application/xml", "UI hierarchy");
         }
 
-        String gherkin = "Scenario: " + scenario.getName() + "\n" + ScenarioJournal.steps(id);
-        drafter.draft(gherkin, saved)
-                .ifPresent(draft -> scenario.attach(draft, "text/markdown", "AI bug-report draft (advisory)"));
+        // Known bugs already have a report in BUGS.md — no AI draft (and no API cost) on every run.
+        if (!scenario.getSourceTagNames().contains("@known-bug")) {
+            String gherkin = "Scenario: " + scenario.getName() + "\n" + ScenarioJournal.steps(id);
+            drafter.draft(gherkin, saved)
+                    .ifPresent(draft -> scenario.attach(draft, "text/markdown", "AI bug-report draft (advisory)"));
+        }
         scenario.log("Artifacts: " + saved.dir());
     }
 

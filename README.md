@@ -43,10 +43,10 @@ Env vars (all optional): `ANDROID_SERIAL` (pick a device), `APPIUM_URL` (externa
 
 | Device | Result |
 |---|---|
-| Emulator Pixel 3a, API 30 Play image | **24 scenarios + 10 unit tests, all green** — ~4 min |
-| Physical Samsung Galaxy A40, Android 11 (dark theme) | **24 scenarios + 10 unit tests, all green** — ~4 min |
+| Emulator Pixel 3a, API 30 Play image | **20 scenarios passed, 4 failed = known bugs BUG-1/2/3/7; 10 unit tests passed; result gate PASS** — ~4 min |
+| Physical Samsung Galaxy A40, Android 11 (dark theme) | same scenarios; all green while known bugs were asserted as "still present" (before the switch to red known bugs) — ~4 min |
 
-The 24 scenarios include 4 `@known-bug` ones (BUG-1/2/3/7 still present) and the crash-guard self-test.
+The 24 scenarios include 4 `@known-bug` ones (red while BUG-1/2/3/7 exist) and the crash-guard self-test.
 The failure path was checked with a throw-away feature (wrong expectation + unexpected crash): both scenarios failed, artifacts were saved, the crash guard failed a scenario whose steps had all passed, and the Allure report showed screenshot, logcat and UI tree under the scenario's tear-down.
 
 ## Why this stack
@@ -84,7 +84,8 @@ src/test/resources/features/   launch, paywall, lifecycle, appearance, known_bug
 - **Locators** are `resource-id`s (every interactive element has one). No coordinates. XPath only for the row title (business data) and toasts.
 - **No fixed sleeps.** `WebDriverWait`/`FluentWait` with explicit conditions; timeouts in one place, scaled by `TIMEOUT_SCALE`.
 - **Cold start per scenario** (`terminateApp` + `activateApp`): scenarios are independent and order-free; costs ~5 s each because of the splash, worth it for isolation.
-- **Known bugs (`@known-bug`) assert that the bug is still present.** Cucumber has no "expected failure", so these scenarios are green while the bug exists and fail with "BUG-n seems fixed — …" once it is fixed. The suite stays green, the bugs stay documented and executable, and a fix is noticed. Each one was checked to fail for the documented reason (e.g. BUG-7: contrast 1.12:1). So that a green known-bug scenario is not mistaken for correct behaviour, the Allure report lists them separately under **Categories → "Known bugs — still present"**, and each one carries the message "Known bug BUG-n is still present…" (`KnownBugReportListener` + `allure/categories.json`).
+- **Known bugs are red while they exist.** `@known-bug` scenarios assert the *correct* behaviour, so BUG-1/2/3/7 fail in every run and the report honestly shows the app's open defects. `KnownBugReportListener` prefixes their message with "Known bug BUG-n is still present" and `allure/categories.json` files them under **Categories → "Known bugs — still present"**, separate from new product defects. Each one fails for the documented reason (e.g. BUG-7: contrast 1.12:1).
+- **Result gate instead of Maven's verdict** (`scripts/known_bug_gate.py`, used by CI and `run_tests.sh`): the run fails on any *new* failed scenario, on any crash/ANR (even inside a known-bug scenario), or when a known-bug scenario *passes* (bug fixed → remove the tag). Known bugs that still fail are listed but don't fail the run, so the CI badge stays meaningful. Plain `mvn test` reports those 4 known failures as test failures — use `./scripts/run_tests.sh`.
 - **Device state is restored** after every scenario: orientation, network, system theme (the theme scenario remembers the device's own setting).
 - **Timing-sensitive scenario is inconclusive, not red, when its precondition can't be created.** "Back during splash" needs Back to land while the ~4 s splash timer runs. On the slow CI emulator `SplashActivity` sometimes becomes active only at the very end of the timer (seen in CI: MainActivity was already on screen right after Back), so the scenario is reported as *skipped* with that reason. When Back does land in time it is a full check. Locally and on the Samsung device it always runs.
 
@@ -125,7 +126,7 @@ For every failed scenario (or one where the app crashed), `Hooks` saves `artifac
 
 - **Allure report of the latest `main` run is published to GitHub Pages** (badge at the top): the report is generated with the Allure CLI even when scenarios fail, keeps history from the previous report (trend charts), shows environment info and the GitHub Actions run as executor, and groups known bugs in their own category.
 - **Why a separate repo:** this code repo stays private (as the assignment asks), and on the free plan GitHub Pages works only for public repos. So only the generated report goes to the public repo [`mobile-qa-automation-java-report`](https://github.com/ig0rkorol/mobile-qa-automation-java-report) (branch `gh-pages`), pushed with a fine-grained token (`REPORT_REPO_TOKEN` secret, *Contents: read and write* on that one repo). Without the secret the publish step is skipped with a warning, the rest of CI is unaffected.
-- The job still goes red when scenarios fail (the test step continues only so the report gets published), so the CI badge shows the real state.
+- The job's verdict comes from the result gate: red on new failures, crashes/ANRs or a fixed known bug; known bugs alone keep it green (they are red in the report). The test step continues on failure only so the report always gets published.
 - Cucumber HTML report and failure artifacts are uploaded as `test-results-api30`; AI drafts (if enabled) appear in the job summary.
 
 ## Paywall: what to check on a signed-in device (manual)
