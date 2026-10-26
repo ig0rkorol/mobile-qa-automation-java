@@ -2,7 +2,7 @@
 # One-command local run: ./scripts/run_tests.sh [extra maven args]
 #   ./scripts/run_tests.sh -Dcucumber.filter.tags="@smoke"
 # Needs: a booted emulator/device (adb devices), JDK 21, Maven, Node.js.
-# Produces: target/allure-results, Allure HTML report in target/site/allure-maven-plugin.
+# Produces: target/allure-results, Allure HTML report in target/allure-report.
 # Exit code comes from scripts/known_bug_gate.py (known bugs do not fail the run).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -28,7 +28,6 @@ fi
 # and the result gate decides (fails only on new failures, crashes/ANRs, or a fixed known bug).
 rm -rf target/allure-results artifacts
 mvn -B test -Dmaven.test.failure.ignore=true "$@"
-cp allure/categories.json target/allure-results/ 2>/dev/null || true
-mvn -B -q allure:report || true
-echo "Allure report: target/site/allure-maven-plugin/index.html"
+mvn -B -q allure:report || true   # categories.json is copied into the results by the build (pom.xml)
+echo "Allure report: target/allure-report/ — open it with: mvn allure:serve"
 python3 scripts/known_bug_gate.py target/allure-results

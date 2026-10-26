@@ -40,11 +40,16 @@ mvn -B test -Punit                                                 # framework u
 
 Other env vars: `APPIUM_URL` (external Appium server), `TIMEOUT_SCALE` (slow machines/CI), `APP_PATH`, `ANTHROPIC_API_KEY`. Defaults: `src/main/resources/framework.properties`.
 
-**Allure report:** online via the badge (latest `main` run). Locally the report is in `target/site/allure-maven-plugin/`; open it through a web server — double-clicking `index.html` stays empty because browsers block Allure's data requests on `file://`:
+**Allure report:** online via the badge above (latest `main` run). Locally, after a test run:
 
 ```bash
-python3 -m http.server 8090 --directory target/site/allure-maven-plugin   # then http://localhost:8090
+mvn allure:serve       # opens report in browser automatically
+
+# Or generate static files:
+mvn allure:report      # → target/allure-report/index.html
 ```
+
+Open the static report via `allure:serve` or any local web server — double-clicking `index.html` shows an empty page (browsers block its data on `file://`). Report categories, incl. *Known bugs — still present*, are added by the build automatically.
 
 ## Why this stack
 
