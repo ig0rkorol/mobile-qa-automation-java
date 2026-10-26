@@ -49,13 +49,13 @@ All interactive elements have stable `resource-id`s — locators will be id-base
 - Paywall content: title, message, all 4 buttons present, enabled and fully on-screen.
 - Each action: Subscribe / Purchase / Restore → expected toast + dialog closed; Not now / Back / tap-outside → closed, still on Main.
 - Lifecycle: rotation with paywall open, background/foreground, Back during splash.
-- Bug regressions (`@known-bug`): double tap, rotation, landscape clipping.
+- Bug regressions (`@known-bug`): double tap (BUG-1), rotation (BUG-2), landscape clipping (BUG-3), dark-theme readability (BUG-7, WCAG contrast check).
 - Offline launch → reaches Main and paywall still opens.
-- Global guard on **every** test: fail on `FATAL EXCEPTION` / `ANR in com.zipo…` in logcat or if the process died.
+- Global guard on **every** test: fail on `FATAL EXCEPTION`, `ANR in com.zipo…` or a native crash of the app in that test's logcat.
 
 **Leave manual / exploratory** (and why):
 - Real purchase flows and price display — needs a signed-in Play account + license tester; can't run on CI.
-- Visual polish (alignment, colors, typography) — cheaper by eye; automated pixel diffs are flaky across emulators. (An AI visual check is used only as an *advisory* signal, see README.)
+- Visual polish (alignment, colors, typography) — cheaper by eye; automated pixel diffs are flaky across emulators. Exception: text contrast, which is measurable (WCAG ratio) and stable → automated for BUG-7. No AI visual checks: their answer is not deterministic.
 - Performance/jank — needs dedicated tooling (Macrobenchmark / Perfetto), not functional UI tests.
 - Accessibility (TalkBack, font scale), OEM-specific behavior, real-device interruptions (calls, low memory).
 - Random stress (monkey) — useful for exploration, too noisy to gate CI.
@@ -67,8 +67,8 @@ All interactive elements have stable `resource-id`s — locators will be id-base
 ## 6. When is coverage "enough"
 
 - Every **P0 and P1** row in §2 has at least one automated, stable test, and every risk marked *Auto* in §3 has a test.
-- Every bug found has a regression test (tagged `@known-bug`: the scenario asserts the correct behaviour, so it is red while the bug exists and is listed under "Known bugs" in the report; CI fails only on new failures, and when the scenario turns green the tag is removed).
-- The suite is green 3 times in a row on CI with no retries (stability), and runs in < 10 min.
+- Every bug that can be checked deterministically has a regression test (BUG-1/2/3/7, tagged `@known-bug`: the scenario asserts the correct behaviour, so it is red while the bug exists and is listed under "Known bugs" in the report; CI fails only on new failures, and when the scenario turns green the tag is removed). BUG-4/5/6 (performance, cosmetics) are documented in BUGS.md only, for the reasons in §4.
+- The run verdict is a pass 3 times in a row on CI with no retries (only the known bugs red), and the suite runs in < 10 min.
 - What remains is consciously listed as manual above — coverage is "enough" when the remaining risk is explicitly owned, not when a % is reached.
 
 ## 7. Environment

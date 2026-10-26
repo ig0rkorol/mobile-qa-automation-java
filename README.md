@@ -85,6 +85,17 @@ Every failed scenario gets `artifacts/<scenario>/`, also attached to Allure: `sc
 
 <sub>A failed scenario in Allure (click for full size): the failed step with its message, and under *Tear down* the screenshot, app and full logcat and UI hierarchy captured at the moment of failure.</sub>
 
+### What the report shows when a test fails
+
+1. **Overview / Categories** — failures are grouped: *Known bugs — still present* (expected), *Product defects* (new), *App crash / ANR*.
+2. **Click the red scenario** — the steps are listed and the failed one is marked, with the message (e.g. `'Not now' is clipped or not on screen`).
+3. **Tear down → attachments:**
+   - `screenshot` — the screen at the moment of failure;
+   - `logcat (app)` — only the app's log lines for this scenario, read this first;
+   - `logcat (full)` — the whole device log for this scenario;
+   - `UI hierarchy` — element ids and texts, to tell a changed locator from a real bug.
+4. The same files are in `artifacts/<scenario>/` locally and in the `test-results-api30` artifact of the CI run.
+
 **Crash/ANR guard:** after every scenario its logcat is scanned for the app's `FATAL EXCEPTION`, `ANR in …` and native crashes; the scenario fails even if all steps passed. Other apps' crashes are ignored. The guard is tested itself (unit tests + `selftest.feature` crashing the app with `am crash`).
 
 ## AI in the framework
