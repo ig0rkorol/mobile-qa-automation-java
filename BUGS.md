@@ -1,6 +1,6 @@
 # Bugs found
 
-Environment: Android Emulator Pixel 3a, API 30 (`google_apis_playstore`, x86), not signed in to Play. App `com.zipo.interviewproject` 1.0 (1), debug build.
+Environment: Android Emulator Pixel 3a, API 30 (`google_apis_playstore`, x86), not signed in to Play; BUG-7 found on a physical Samsung Galaxy A40, Android 11. App `com.zipo.interviewproject` 1.0 (1), debug build. BUG-1/2/3 were also confirmed on the Samsung device.
 
 Severity scale: **Critical** (blocks core flow / data loss) · **High** (core flow broken with workaround) · **Medium** (wrong behavior, limited impact) · **Low** (cosmetic / minor).
 
@@ -50,7 +50,7 @@ E WindowManager: android.view.WindowLeaked: Activity com.zipo.interviewproject.M
 2. Tap `DOWNLOAD` on any row.
 
 **Expected:** All 4 paywall buttons are fully visible, or the dialog content is scrollable.
-**Actual:** `NOT NOW` is clipped at the bottom of the dialog (visible bounds 47 px of 132 px; text not visible) and the dialog is not scrollable.
+**Actual:** `NOT NOW` is clipped at the bottom of the dialog (visible bounds 47 px of 132 px; text not visible) and the dialog is not scrollable. On the Samsung Galaxy A40 (Android 11) it is worse: `NOT NOW` is not on screen at all (not even in the UI hierarchy).
 
 ![landscape](docs/bugs/landscape_not_now_clipped.png)
 
@@ -97,6 +97,22 @@ Reproduced on every open (emulator; needs confirming on a real device with a pro
 **Actual:** The purple ActionBar with "Interview Project" is shown above the splash content, so the title appears twice.
 
 ![splash](docs/screens/splash.png)
+
+---
+
+## BUG-7 — Row titles are unreadable in dark theme
+
+**Severity:** Medium (the main list content is practically invisible for every user with system dark theme on; the buttons stay visible, so the flow still works)
+**Found on:** physical Samsung Galaxy A40 (SM-A405FN), Android 11, system dark theme on. Not visible on the CI emulator, which runs in light theme.
+
+**Steps**
+1. Turn on dark theme on the device (Settings → Display → Dark, or `adb shell cmd uimode night yes`).
+2. Launch the app and wait for the main list.
+
+**Expected:** Row titles "Earth 1…11" are readable — text colour follows the theme (light text on dark background), contrast at least 4.5:1 (WCAG AA).
+**Actual:** Titles are rendered in black on the dark-theme background `#121212`. Measured contrast of the "Earth 1" title: **1.12:1** in dark theme vs **21:1** in light theme. The list switches to dark, the title text does not — the colour looks hardcoded instead of using a theme attribute (e.g. `?android:textColorPrimary`).
+
+![dark theme](docs/bugs/dark_mode_titles_unreadable.png)
 
 ---
 
