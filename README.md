@@ -1,7 +1,7 @@
 # Mobile QA Automation — Interview Project (Java)
 
 [![Android UI tests](https://github.com/ig0rkorol/mobile-qa-automation-java/actions/workflows/android-tests.yml/badge.svg)](https://github.com/ig0rkorol/mobile-qa-automation-java/actions/workflows/android-tests.yml)
-[![Allure Report](https://img.shields.io/badge/Allure-Report-orange)](https://ig0rkorol.github.io/mobile-qa-automation-java/)
+[![Allure Report](https://img.shields.io/badge/Allure-Report-orange)](https://ig0rkorol.github.io/mobile-qa-automation-java-report/)
 
 Automated UI test suite for the 3-screen Android app `com.zipo.interviewproject`
 (Splash → Main list → Paywall), built with **Java 21 + Appium (UiAutomator2) + Cucumber + Spring + Allure**.
@@ -123,6 +123,7 @@ For every failed scenario (or one where the app crashed), `Hooks` saves `artifac
 `.github/workflows/android-tests.yml`: `unit` job (seconds) → `ui` job on an API 30 Google Play emulator (`reactivecircus/android-emulator-runner`, KVM, AVD snapshot cache, disk clean-up).
 
 - **Allure report of the latest `main` run is published to GitHub Pages** (badge at the top): the report is generated even when scenarios fail, keeps history from the previous report (trend charts), and has environment + CI-build info.
+- **Why a separate repo:** this code repo stays private (as the assignment asks), and on the free plan GitHub Pages works only for public repos. So only the generated report goes to the public repo [`mobile-qa-automation-java-report`](https://github.com/ig0rkorol/mobile-qa-automation-java-report) (branch `gh-pages`), pushed with a fine-grained token (`REPORT_REPO_TOKEN` secret, *Contents: read and write* on that one repo). Without the secret the publish step is skipped with a warning, the rest of CI is unaffected.
 - The job still goes red when scenarios fail (the test step continues only so the report gets published), so the CI badge shows the real state.
 - Cucumber HTML report and failure artifacts are uploaded as `test-results-api30`; AI drafts (if enabled) appear in the job summary.
 

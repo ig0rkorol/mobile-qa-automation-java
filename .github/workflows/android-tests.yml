@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
-      contents: write   # push the Allure report to the gh-pages branch
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -40,6 +40,11 @@ jobs:
     env:
       TIMEOUT_SCALE: "2"          # CI emulators are slower than a dev machine
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # optional: enables AI bug-report drafts
+      # The code repo is private (GitHub Pages needs a public repo on the free plan), so the Allure
+      # report is published to a separate public repo. REPORT_REPO_TOKEN: fine-grained token with
+      # "Contents: read and write" on that repo only. Without it, publishing is skipped.
+      REPORT_REPO: ig0rkorol/mobile-qa-automation-java-report
+      REPORT_REPO_TOKEN: ${{ secrets.REPORT_REPO_TOKEN }}
     steps:
       # Emulator system image + AVD cache need several GB; hosted runners can run out of disk.
       - name: Free disk space
@@ -108,12 +113,13 @@ jobs:
           disable-animations: true
           script: mvn -B test -Pui
 
-      # Previous report from gh-pages: its history/ folder gives Allure the trend charts.
+      # Previous report from the public report repo: its history/ folder gives Allure the trend charts.
       - name: Get previous Allure report
         if: always() && github.ref == 'refs/heads/main'
         uses: actions/checkout@v5
         continue-on-error: true
         with:
+          repository: ${{ env.REPORT_REPO }}
           ref: gh-pages
           path: gh-pages
 
@@ -131,18 +137,25 @@ jobs:
           cat > target/allure-results/executor.json <<EOF
           {"name":"GitHub Actions","type":"github","buildName":"${{ github.workflow }} #${{ github.run_number }}",
            "buildUrl":"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}",
-           "reportUrl":"https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"}
+           "reportUrl":"https://${{ github.repository_owner }}.github.io/mobile-qa-automation-java-report/"}
           EOF
           mvn -B -q allure:report
 
-      - name: Publish Allure report to GitHub Pages
-        if: always() && github.ref == 'refs/heads/main'
+      - name: Publish Allure report to GitHub Pages (public report repo)
+        if: always() && github.ref == 'refs/heads/main' && env.REPORT_REPO_TOKEN != ''
         uses: peaceiris/actions-gh-pages@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          personal_token: ${{ secrets.REPORT_REPO_TOKEN }}
+          external_repository: ${{ env.REPORT_REPO }}
           publish_branch: gh-pages
           publish_dir: target/site/allure-maven-plugin
-          commit_message: "Allure report for ${{ github.sha }}"
+          user_name: github-actions[bot]
+          user_email: github-actions[bot]@users.noreply.github.com
+          commit_message: "Allure report for run ${{ github.run_number }}"
+
+      - name: Report publishing skipped
+        if: always() && github.ref == 'refs/heads/main' && env.REPORT_REPO_TOKEN == ''
+        run: echo "::warning::REPORT_REPO_TOKEN secret is not set — Allure report was not published to GitHub Pages."
 
       - name: Upload Allure report and failure artifacts
         if: always()
@@ -161,7 +174,7 @@ jobs:
         run: |
           {
             echo "## UI tests — API ${{ matrix.api-level }}"
-            echo "Allure report: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/ (main branch)"
+            echo "Allure report: https://${{ github.repository_owner }}.github.io/mobile-qa-automation-java-report/ (main branch)"
             echo "Cucumber HTML report and per-scenario failure artifacts: see the *test-results-api${{ matrix.api-level }}* artifact."
             for f in artifacts/*/bug_report_draft.md; do
               [ -f "$f" ] || continue
