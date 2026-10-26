@@ -17,7 +17,14 @@ Automated UI test suite for the 3-screen Android app `com.zipo.interviewproject`
 ## Summary
 
 - **Covered:** app start without crash/ANR, DOWNLOAD → paywall from every row, paywall content, feedback for every paywall action, the paywall can always be left, background/rotation/offline, readability in both themes.
-- **Bugs:** 7 found (all in [BUGS.md](BUGS.md)). **4 are automated** and red in the Allure report — BUG-1/2/3 in the *Known bugs* suite, BUG-7 in *Appearance*, all 4 under the category *Known bugs — still present*. **3 are documented only** — BUG-4 (1.4 s freeze), BUG-5 (button misalignment), BUG-6 (app bar on splash): performance and cosmetics are checked with a profiler or by eye, not by UI tests. Most relevant for monetization: BUG-1 (double tap opens two paywalls → two purchase flows on a real billing build), BUG-2 (offer lost on rotation), BUG-3 (Not now unreachable in landscape). BUG-7 (titles invisible in dark theme) showed up only on a physical phone.
+- **Bugs:** 7 found, all in [BUGS.md](BUGS.md). 4 are automated and red in the Allure report (category *Known bugs — still present*); 3 are documented only — performance and cosmetics are checked with a profiler or by eye, not by UI tests.
+  - **BUG-1** (Medium, automated) — double tap on DOWNLOAD opens two paywalls → two purchase flows on a real billing build.
+  - **BUG-2** (Medium, automated) — the paywall is lost on rotation (`WindowLeaked`).
+  - **BUG-3** (Medium, automated) — NOT NOW is cut off in landscape; on the Samsung phone it is not on screen at all.
+  - **BUG-7** (Medium, automated) — row titles are unreadable in dark theme (contrast 1.12:1); found only on a physical phone.
+  - **BUG-4** (Low–Medium, documented) — ~1.4 s UI freeze when the paywall opens.
+  - **BUG-5** (Low, documented) — DOWNLOAD buttons misaligned in rows "Earth 10/11".
+  - **BUG-6** (Low, documented) — the splash screen shows the app bar.
 - **Result:** 24 scenarios — 20 pass, 4 fail = the known bugs BUG-1/2/3/7 (red on purpose, see *Known bugs*). CI is green because only new failures fail the run.
 - **AI step is implemented but has not run yet** — no `ANTHROPIC_API_KEY` was available (see *AI in the framework*).
 - **Scope & time:** this goes beyond a minimal solution (report publishing, result gate, AI assistant setup); with a strict timebox I would stop after the suite, diagnostics, CI and README.
