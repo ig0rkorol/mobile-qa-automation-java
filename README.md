@@ -52,7 +52,9 @@ python3 -m http.server 8090 --directory target/site/allure-maven-plugin   # then
 - **Cucumber:** paywall behaviour is discussed with devs and product; scenarios read as specs, `Scenario Outline` covers "every row / every button / every way to close".
 - **Spring:** page objects, adb, driver and diagnostics are injected into thin steps; the `src/main` core has no Cucumber dependency and can be reused.
 - **Allure:** steps, severity, bug links, and screenshot + logcat + UI tree on every failure.
-- **Trade-off:** heavier than plain JUnit/pytest; worth it for readability and reuse across apps.
+- **Trade-off — heavier than plain JUnit tests.** For three screens plain JUnit would be enough.
+  - *Cost:* one test = a `.feature` line + a step method + a page-object method; more dependencies to keep compatible (Cucumber, Spring, Allure); longer debugging path (step text → step method) and a steeper start for newcomers.
+  - *Gain:* scenarios readable by devs and product (paywall behaviour is discussed outside QA); `Scenario Outline` instead of copy-paste; a Cucumber-free core reusable across many apps (see *Scaling*).
 
 ## Structure
 
