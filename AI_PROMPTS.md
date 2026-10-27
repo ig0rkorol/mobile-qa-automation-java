@@ -3,7 +3,7 @@
 ## 1. AI assistant used to build the project
 
 Tool: **Claude Code** (desktop app, model Claude Opus 5.5) with shell access to the emulator, a physical Samsung device, adb, Maven and git.
-My prompts (originally in Ukrainian, translated):
+My key prompts, in order (condensed):
 
 1. *"Break down the task and give me a short execution plan."* — assignment zip attached.
    → Claude read the brief, inspected the APK manifest with `aapt` and proposed a plan.
